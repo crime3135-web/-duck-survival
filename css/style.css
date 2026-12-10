@@ -1,0 +1,88 @@
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,Segoe UI,Roboto,sans-serif;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#0b0e13;color:#e8eef7;touch-action:none}
+#app{position:fixed;inset:0}
+#app canvas{display:block;width:100%;height:100%}
+#ui{position:fixed;inset:0;pointer-events:none;z-index:10}
+#ui>*{pointer-events:auto}
+.hidden{display:none!important}
+
+/* HUD */
+.hud-top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}
+.hud-top>*{pointer-events:none}
+.hud-bars{display:flex;flex-direction:column;gap:6px;min-width:180px}
+.bar{position:relative;height:14px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.2);border-radius:3px;overflow:hidden}
+.bar-fill{height:100%;background:linear-gradient(90deg,#3ddc84,#2ea86a);transition:width .15s}
+.bar.hp .bar-fill{background:linear-gradient(90deg,#ff5252,#c62828)}
+.bar-label{font-size:10px;position:absolute;left:6px;top:50%;transform:translateY(-50%);letter-spacing:1px;font-weight:700;color:#fff;text-shadow:0 1px 2px #000;pointer-events:none}
+.hud-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.ammo{font-size:22px;font-weight:800;letter-spacing:1px;text-shadow:0 2px 4px #000}
+.ammo small{font-size:13px;opacity:.7;font-weight:500}
+.wname{font-size:11px;opacity:.75;letter-spacing:2px;text-transform:uppercase}
+
+/* Crosshair */
+.crosshair{position:absolute;left:50%;top:50%;width:22px;height:22px;transform:translate(-50%,-50%);pointer-events:none}
+.crosshair::before,.crosshair::after{content:"";position:absolute;background:rgba(255,255,255,.9);box-shadow:0 0 2px #000}
+.crosshair::before{left:50%;top:0;bottom:0;width:1.5px;transform:translateX(-50%)}
+.crosshair::after{top:50%;left:0;right:0;height:1.5px;transform:translateY(-50%)}
+
+/* Interact prompt */
+.prompt{position:absolute;left:50%;bottom:170px;transform:translateX(-50%);background:rgba(0,0,0,.7);padding:8px 14px;border-radius:6px;font-size:13px;letter-spacing:1px;border:1px solid rgba(255,255,255,.15);white-space:nowrap}
+.prompt kbd{background:#2a3340;padding:2px 6px;border-radius:3px;font-size:11px;border:1px solid rgba(255,255,255,.2);margin-right:6px}
+
+/* Minimap */
+.minimap{position:absolute;top:12px;right:12px;width:110px;height:110px;border:2px solid rgba(255,255,255,.25);border-radius:8px;background:#0d1117;overflow:hidden}
+.minimap canvas{width:100%;height:100%;display:block}
+
+/* Mobile controls */
+#mobile{position:absolute;inset:0;pointer-events:none;display:none}
+#mobile.active{display:block}
+#mobile>*{pointer-events:auto}
+.joy{position:absolute;left:20px;bottom:20px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.25);touch-action:none}
+.joy-knob{position:absolute;left:50%;top:50%;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.28);border:2px solid rgba(255,255,255,.5);transform:translate(-50%,-50%)}
+.btn{position:absolute;width:62px;height:62px;border-radius:50%;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700;letter-spacing:1px}
+.btn:active,.btn.held{background:rgba(255,255,255,.35)}
+.btn svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn-fire{width:80px;height:80px;background:rgba(255,60,60,.2);border-color:rgba(255,80,80,.5)}
+.btn-aim{background:rgba(80,160,255,.18)}
+.btn-run{width:52px;height:52px;font-size:10px}
+.btn-jump{width:52px;height:52px}
+.btn-crouch{width:52px;height:52px}
+.btn-reload{width:52px;height:52px}
+.btn-interact{width:56px;height:56px}
+.btn-inv{width:52px;height:52px}
+/* positions */
+.b-fire{right:24px;bottom:120px}
+.b-aim{right:112px;bottom:130px}
+.b-jump{right:24px;bottom:210px}
+.b-crouch{right:112px;bottom:220px}
+.b-reload{right:200px;bottom:140px}
+.b-run{right:24px;bottom:290px}
+.b-interact{right:200px;bottom:60px}
+.b-inv{right:24px;top:140px;width:52px;height:52px}
+
+/* Menu / modals */
+.menu-bg{position:fixed;inset:0;background:radial-gradient(circle at 50% 30%,rgba(30,60,100,.9),rgba(5,8,12,.98));display:flex;align-items:center;justify-content:center;flex-direction:column;z-index:100;pointer-events:auto}
+.menu-bg.hidden{display:none}
+.menu-title{font-size:38px;font-weight:900;letter-spacing:6px;margin-bottom:4px;background:linear-gradient(90deg,#ffe27a,#ff8a3d);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.menu-sub{font-size:11px;letter-spacing:4px;opacity:.6;margin-bottom:32px}
+.menu-btn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#fff;padding:14px 40px;border-radius:8px;font-size:14px;font-weight:700;letter-spacing:2px;margin:6px;cursor:pointer;min-width:220px;transition:.15s}
+.menu-btn:hover,.menu-btn:active{background:rgba(255,255,255,.18);border-color:#ffe27a}
+.menu-row{display:flex;align-items:center;gap:12px;margin:10px 0;font-size:13px;letter-spacing:1px}
+.menu-row input[type=range]{width:180px}
+.menu-slider{display:flex;flex-direction:column;gap:4px;padding:10px 20px;background:rgba(255,255,255,.04);border-radius:8px;margin:6px 0}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;z-index:90}
+.modal-box{background:#141b24;border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:20px;min-width:300px;max-width:90vw;max-height:80vh;overflow:auto}
+.modal h2{font-size:16px;letter-spacing:3px;margin-bottom:14px;color:#ffe27a}
+.loot-row{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:rgba(255,255,255,.04);border-radius:6px;margin-bottom:6px;font-size:13px}
+.loot-row .qty{color:#ffe27a;font-weight:700}
+.close-btn{background:#2a3340;border:1px solid rgba(255,255,255,.2);color:#fff;padding:8px 20px;border-radius:6px;font-size:12px;letter-spacing:2px;cursor:pointer;margin-top:10px}
+.inv-item{display:flex;justify-content:space-between;padding:8px 12px;background:rgba(255,255,255,.05);border-radius:6px;margin-bottom:4px;font-size:13px}
+.inv-item .qty{color:#ffe27a;font-weight:700}
+
+/* damage flash */
+.flash{position:fixed;inset:0;background:rgba(255,0,0,.35);pointer-events:none;opacity:0;transition:opacity .1s;z-index:50}
+.flash.on{opacity:1}
+
+@media (max-width:600px){
+  .menu-title{font-size:28px}
+}

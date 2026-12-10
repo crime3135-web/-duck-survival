@@ -15,9 +15,13 @@ export class Game {
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(75, innerWidth / innerHeight, 0.1, 500);
     this.camera.position.set(0, 4, 0);
+    // Keep the camera in the scene graph so camera-attached first-person objects render reliably.
+    this.scene.add(this.camera);
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
     this.renderer.setSize(innerWidth, innerHeight);
+    this.renderer.setClearColor(0x8fb4d8, 1);
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     document.getElementById('app').appendChild(this.renderer.domElement);
@@ -31,7 +35,8 @@ export class Game {
     sun.shadow.camera.top = 60; sun.shadow.camera.bottom = -60;
     sun.shadow.camera.near = 1; sun.shadow.camera.far = 150;
     this.scene.add(sun);
-    this.scene.add(new THREE.HemisphereLight(0xbfd5ff, 0x3a5a40, 0.65));
+    this.scene.add(new THREE.HemisphereLight(0xdcecff, 0x526b45, 1.15));
+    this.scene.add(new THREE.AmbientLight(0xffffff, 0.35));
 
     this.clock = new THREE.Clock();
     this.input = new Input();
@@ -46,12 +51,16 @@ export class Game {
 
     this.setupPointer();
     this.world = new World(this);
+    this.scene.background = new THREE.Color(0x8fb4d8);
+    this.scene.fog = new THREE.Fog(0x8fb4d8, 90, 200);
     this.duck = new Duck(this);
     this.createFirstPersonView();
     this.hud = new HUD(this);
     this.mobile = new MobileControls(this);
     this.menus = new Menus(this);
 
+    // Initialize the first-person camera immediately instead of waiting for the first unpaused frame.
+    this.updateCamera(0);
     this.spawnBots();
     this.setupGlobalEvents();
     this.menus.showStart();
@@ -309,11 +318,13 @@ export class Game {
     const moving = Math.abs(d.vel.x) + Math.abs(d.vel.z) > 0.2 && d.onGround;
     const bob = moving ? Math.sin(performance.now() * 0.012) * 0.025 : 0;
 
-    this.camera.position.set(d.pos.x, d.pos.y + 1.48 + bob, d.pos.z);
+    const groundY = this.world.getHeight(d.pos.x, d.pos.z);
+    const eyeY = Math.max(d.pos.y + 1.48 + bob, groundY + 1.55);
+    this.camera.position.set(d.pos.x, eyeY, d.pos.z);
     this.camera.rotation.order = 'YXZ';
     // Three.js cameras look toward -Z; add PI to match the player's +Z forward direction.
-    this.camera.rotation.y = d.rotY + Math.PI;
-    this.camera.rotation.x = pitch;
+    this.camera.rotation.set(pitch, d.rotY + Math.PI, 0, 'YXZ');
+    this.camera.updateMatrixWorld(true);
 
     if (this.firstPersonView) {
       this.firstPersonView.position.x = d.aiming ? 0.18 : 0;

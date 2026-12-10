@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>DUCK SURVIVAL</title>
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"./js/lib/three/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="loading" class="hidden">🦆 Загрузка острова…</div>
+
+<!-- Главное меню -->
+<div id="menu" class="screen">
+  <div class="logo"><span class="l1">🦆 DUCK</span><span class="l2">SURVIVAL</span></div>
+  <div class="menu-btns">
+    <button id="btn-start" class="big">▶ НАЧАТЬ ИГРУ</button>
+    <button id="btn-settings">⚙ Настройки</button>
+  </div>
+  <div class="ver">v0.1 · этап 1 · мультиплеер не реализован</div>
+</div>
+
+<!-- Настройки -->
+<div id="settings" class="screen hidden">
+  <div class="panel">
+    <h2>Настройки</h2>
+    <label>Графика
+      <select id="set-quality"><option value="low">Низкая</option><option value="medium">Средняя</option><option value="high">Высокая</option></select>
+    </label>
+    <label>Чувствительность камеры <input id="set-sens" type="range" min="0.3" max="3" step="0.1"></label>
+    <label>Общая громкость <input id="set-vol" type="range" min="0" max="1" step="0.05"></label>
+    <label>Музыка <input id="set-music" type="range" min="0" max="1" step="0.05"></label>
+    <label>Эффекты <input id="set-sfx" type="range" min="0" max="1" step="0.05"></label>
+    <div class="row">
+      <button id="btn-hud-edit">🎛 Расположение кнопок</button>
+      <button id="btn-hud-reset">Сбросить кнопки</button>
+    </div>
+    <p class="hint">Графика применяется при следующем старте игры.</p>
+    <button id="btn-settings-close" class="big">Готово</button>
+  </div>
+</div>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div id="stats"><div class="bar"><i id="hp-bar"></i></div><div id="clock">06:00</div></div>
+  <div id="crosshair">+</div>
+  <div id="msg"></div>
+  <div id="target"></div>
+  <div id="hotbar"></div>
+  <div id="joy"><div id="joy-knob"></div></div>
+  <button class="hb" id="b-jump" data-k="jump">⤒</button>
+  <button class="hb" id="b-run" data-k="run">»</button>
+  <button class="hb" id="b-crouch" data-k="crouch">⤓</button>
+  <button class="hb" id="b-act" data-k="act">✊</button>
+  <button class="hb" id="b-use" data-k="use">✋</button>
+  <button class="hb" id="b-inv" data-k="inv">🎒</button>
+  <button class="hb" id="b-pause" data-k="pause">⏸</button>
+  <div id="edit-bar" class="hidden"><span>Перетаскивайте кнопки</span><button id="btn-edit-done">Готово</button></div>
+</div>
+
+<!-- Инвентарь -->
+<div id="inventory" class="screen hidden">
+  <div class="panel wide">
+    <div class="cols">
+      <div><h3>Рюкзак</h3><div id="inv-grid"></div>
+        <div id="inv-actions" class="row"><span id="inv-sel">Выберите предмет</span>
+          <button id="inv-hot">В слот</button><button id="inv-drop">Выбросить</button></div></div>
+      <div><h3>Крафт</h3><div id="craft-list"></div></div>
+    </div>
+    <button id="btn-inv-close" class="big">Закрыть</button>
+  </div>
+</div>
+
+<!-- Пауза -->
+<div id="pause" class="screen hidden"><div class="panel"><h2>Пауза</h2>
+  <button id="btn-resume" class="big">Продолжить</button>
+  <button id="btn-pause-settings">⚙ Настройки</button>
+  <button id="btn-quit">В главное меню</button></div></div>
+
+<!-- Смерть -->
+<div id="death" class="screen hidden"><div class="panel"><h2>Утка устала 💤</h2>
+  <p id="death-why"></p>
+  <button id="btn-respawn" class="big">Возродиться на берегу</button></div></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

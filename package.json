@@ -1,0 +1,21 @@
+{
+  "name": "duck-survival",
+  "version": "0.1.0",
+  "private": true,
+  "description": "DUCK SURVIVAL — 3D survival от первого лица (Three.js + Capacitor)",
+  "scripts": {
+    "prepare:web": "node scripts/copy-three.js",
+    "dev": "npm run prepare:web && npx serve www -l 8080",
+    "check": "node scripts/check.js",
+    "sync": "npm run prepare:web && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/core": "^6.1.2",
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "serve": "^14.2.3"
+  }
+}

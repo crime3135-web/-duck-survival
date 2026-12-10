@@ -47,6 +47,7 @@ export class Game {
     this.setupPointer();
     this.world = new World(this);
     this.duck = new Duck(this);
+    this.createFirstPersonView();
     this.hud = new HUD(this);
     this.mobile = new MobileControls(this);
     this.menus = new Menus(this);
@@ -264,26 +265,62 @@ export class Game {
     this.pointerDelta = null;
   }
 
+  createFirstPersonView() {
+    // Simple first-person duck wing and tool silhouette attached to the camera.
+    this.duck.mesh.visible = false;
+    const view = new THREE.Group();
+    const yellow = new THREE.MeshStandardMaterial({ color: 0xf2c94c, roughness: 0.8 });
+    const orange = new THREE.MeshStandardMaterial({ color: 0xf2994a, roughness: 0.65 });
+    const dark = new THREE.MeshStandardMaterial({ color: 0x303844, metalness: 0.35, roughness: 0.55 });
+
+    const wing = new THREE.Mesh(new THREE.SphereGeometry(0.19, 12, 10), yellow);
+    wing.scale.set(0.8, 0.75, 1.35);
+    wing.position.set(0.28, -0.24, -0.48);
+    view.add(wing);
+
+    const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.09, 0.22, 8), orange);
+    cuff.rotation.z = Math.PI / 2;
+    cuff.position.set(0.25, -0.28, -0.65);
+    view.add(cuff);
+
+    const receiver = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.1, 0.32), dark);
+    receiver.position.set(0.34, -0.18, -0.78);
+    view.add(receiver);
+
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.34, 8), dark);
+    barrel.rotation.x = Math.PI / 2;
+    barrel.position.set(0.34, -0.16, -1.04);
+    view.add(barrel);
+
+    view.traverse(o => {
+      if (o.isMesh) {
+        o.frustumCulled = false;
+        o.renderOrder = 5;
+      }
+    });
+    this.camera.add(view);
+    this.firstPersonView = view;
+  }
+
   updateCamera(dt) {
     if (!this.duck) return;
     const d = this.duck;
-    const aiming = d.aiming;
-    const dist = aiming ? 1.6 : 3.2;
-    const height = aiming ? 1.9 : 2.4;
-    const pitch = this.cameraPitch || 0;
-    const targetPos = d.pos.clone();
-    targetPos.y += 1.4;
-    const back = new THREE.Vector3(Math.sin(d.rotY), 0, Math.cos(d.rotY)).multiplyScalar(-Math.cos(pitch) * dist);
-    const camOffset = new THREE.Vector3(back.x, Math.sin(pitch) * dist + height * 0.1, back.z);
-    const desired = new THREE.Vector3(
-      d.pos.x - Math.sin(d.rotY) * Math.cos(pitch) * dist,
-      d.pos.y + height + Math.sin(pitch) * dist,
-      d.pos.z - Math.cos(d.rotY) * Math.cos(pitch) * dist
-    );
-    this.camera.position.lerp(desired, Math.min(1, dt * 10));
-    this.camera.lookAt(targetPos);
-    // HUD aim state
-    this.hud.setAiming(aiming);
-    // update weapon visibility — hide own weapon viewmodel from behind when aiming? keep simple
+    const pitch = Math.max(-1.15, Math.min(1.15, this.cameraPitch || 0));
+    const moving = Math.abs(d.vel.x) + Math.abs(d.vel.z) > 0.2 && d.onGround;
+    const bob = moving ? Math.sin(performance.now() * 0.012) * 0.025 : 0;
+
+    this.camera.position.set(d.pos.x, d.pos.y + 1.48 + bob, d.pos.z);
+    this.camera.rotation.order = 'YXZ';
+    // Three.js cameras look toward -Z; add PI to match the player's +Z forward direction.
+    this.camera.rotation.y = d.rotY + Math.PI;
+    this.camera.rotation.x = pitch;
+
+    if (this.firstPersonView) {
+      this.firstPersonView.position.x = d.aiming ? 0.18 : 0;
+      this.firstPersonView.position.y = d.aiming ? -0.3 : 0;
+      this.firstPersonView.rotation.z = d.aiming ? -0.08 : 0;
+    }
+    this.hud.setAiming(d.aiming);
   }
 }
+
